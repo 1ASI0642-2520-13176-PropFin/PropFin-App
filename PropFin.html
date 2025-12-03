@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PropFin - Simulador de Créditos Inmobiliarios</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏠</text></svg>">
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/mathjs@11.0.0/lib/browser/math.js"></script>
+    <style>
+        /* --- ESTRUCTURA PRINCIPAL (Sticky Footer) --- */
+        body { 
+            background-color: #e8f5e8;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        main {
+            flex: 1; /* Empuja el footer hacia abajo */
+        }
+
+        /* --- ESTILOS DE TEMA --- */
+        .bg-success { background-color: #28a745 !important; }
+        .btn-success { background-color: #28a745; border-color: #28a745; }
+        .btn-success:hover { background-color: #218838; }
+        .table { background-color: #f8fff8; }
+        .form-control { border-color: #28a745; }
+        .form-control:focus { border-color: #28a745; box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25); }
+        .text-success { color: #28a745 !important; }
+        .section { display: none; }
+        .section.active { display: block; }
+
+        /* --- ESTILOS DEL MODAL DE LOGIN --- */
+        .modal-login {
+            display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%;
+            overflow: auto; background-color: rgba(0,0,0,0.5); padding-top: 60px;
+        }
+        .modal-login-content {
+            background-color: #fefefe; margin: 5% auto 15% auto; border: 1px solid #888;
+            width: 80%; max-width: 400px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .animate { animation: animatezoom 0.6s }
+        @keyframes animatezoom { from {transform: scale(0)} to {transform: scale(1)} }
+        .imgcontainer { text-align: center; margin: 24px 0 10px 0; position: relative; }
+        
+        .avatar-svg { width: 90px; height: 90px; fill: #28a745; border: 2px solid #28a745; border-radius: 50%; padding: 5px; }
+        
+        .container-login { padding: 20px 30px 30px 30px; }
+        .close-btn {
+            position: absolute; right: 20px; top: 10px; color: #aaa; font-size: 30px; font-weight: bold; transition: 0.3s;
+        }
+        .close-btn:hover, .close-btn:focus { color: #28a745; cursor: pointer; }
+        
+        /* Validación debajo del input */
+        .validation-hint { 
+            font-size: 0.8rem; 
+            color: #6c757d; 
+            display: block; 
+            margin-top: 5px; 
+            margin-bottom: 15px; 
+            line-height: 1.2;
+        }
+    </style>
+</head>
+<body>
+
+<header class="bg-success text-white p-3 shadow-sm">
+    <div class="container-fluid">
+        <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center">
+                <svg class="me-3" width="40" height="40" viewBox="0 0 24 24" stroke-width="1.5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M3 9.5L12 4L21 9.5V20H3V9.5Z" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                    <path d="M9 17L12 14L15 17" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+                <h1 class="m-0">PropFin</h1>
+            </div>
+            
+            <div id="userArea">
+                <button class="btn btn-light text-success fw-bold" onclick="document.getElementById('id01').style.display='block'">Iniciar Sesión</button>
+            </div>
+        </div>
+        <nav class="mt-3">
+            <a href="#" class="text-white me-3 text-decoration-none fw-bold" onclick="showSection('inicio')">Inicio</a> |
+            <a href="#" class="text-white me-3 text-decoration-none fw-bold" onclick="showSection('simulador')">Simulador</a> |
+            <a href="#" class="text-white text-decoration-none fw-bold" onclick="showSection('historial')">Historial</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container mt-4">
+
+    <div id="inicio" class="section active">
+        <div class="row align-items-center py-5">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold text-success mb-3">Tu nuevo hogar comienza aquí.</h1>
+                <p class="lead text-dark">Simula tu crédito inmobiliario de forma fácil, rápida y transparente.</p>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-start mt-4">
+                    <button class="btn btn-success btn-lg px-4 me-md-2" type="button" onclick="showSection('simulador')">Comenzar Simulación</button>
+                    <button class="btn btn-outline-success btn-lg px-4" type="button" onclick="showSection('historial')">Ver Historial</button>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center mt-5 mt-lg-0">
+                <svg width="100%" height="auto" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" style="max-width: 500px;">
+                     <rect x="50" y="150" width="100" height="150" fill="#a5d6a7" />
+                     <polygon points="50,150 100,100 150,150" fill="#66bb6a" />
+                     <rect x="180" y="100" width="120" height="200" fill="#81c784" />
+                     <polygon points="180,100 240,40 300,100" fill="#4caf50" />
+                     <rect x="80" y="220" width="40" height="80" fill="#e8f5e8"/>
+                     <rect x="220" y="160" width="40" height="40" fill="#e8f5e8"/>
+                     <rect x="220" y="220" width="40" height="40" fill="#e8f5e8"/>
+                     <circle cx="350" cy="80" r="30" fill="#ffd54f" opacity="0.8"/>
+                     <path d="M50 60 Q65 40 80 60 T110 60" stroke="#fff" stroke-width="3" fill="none" opacity="0.6"/>
+                     <path d="M250 50 Q265 30 280 50 T310 50" stroke="#fff" stroke-width="3" fill="none" opacity="0.6"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <div id="simulador" class="section">
+        <h2 class="text-success border-bottom pb-2">Simulador de Crédito</h2>
+        <form id="simuladorForm" class="mt-3">
+            <div class="row">
+                <div class="col-md-6">
+                    <h4 class="text-success">Información del Cliente</h4>
+                    <div class="mb-2">
+                        <label for="nombre" class="form-label">Nombre completo</label>
+                        <input type="text" class="form-control" id="nombre" placeholder="Ej. Juan Pérez García" required>
+                    </div>
+                    <div class="mb-2">
+                        <label for="dni" class="form-label">DNI</label>
+                        <input type="text" class="form-control" id="dni" placeholder="Ej. 12345678" required>
+                    </div>
+                    <div class="mb-2">
+                        <label for="ingresos" class="form-label">Ingresos mensuales (PEN)</label>
+                        <input type="number" class="form-control" id="ingresos" placeholder="Ej. 3500" step="0.01" min="0" required>
+                    </div>
+                    <div class="mb-2">
+                        <label for="gastos" class="form-label">Gastos mensuales (PEN)</label>
+                        <input type="number" class="form-control" id="gastos" placeholder="Ej. 1200" step="0.01" min="0" required>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <h4 class="text-success">Detalles del Crédito</h4>
+                    <div class="mb-2">
+                        <label for="monto" class="form-label">Monto del crédito</label>
+                        <input type="number" class="form-control" id="monto" placeholder="Ej. 250000" step="0.01" min="0" required>
+                    </div>
+                    <div class="mb-2">
+                        <label for="moneda" class="form-label">Moneda</label>
+                        <select class="form-control" id="moneda">
+                            <option value="PEN">PEN (S/)</option>
+                            <option value="USD">USD ($)</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label for="plazo" class="form-label">Plazo (meses)</label>
+                        <input type="number" class="form-control" id="plazo" placeholder="Ej. 240" min="1" required>
+                    </div>
+                    <div class="mb-2">
+                        <label for="tasa" class="form-label">Tasa de interés (%)</label>
+                        <input type="number" class="form-control" id="tasa" placeholder="Ej. 9.5" step="0.01" min="0" required>
+                    </div>
+                    <div class="mb-2">
+                        <label for="tipoTasa" class="form-label">Tipo de tasa</label>
+                        <select class="form-control" id="tipoTasa">
+                            <option value="TNA">TNA</option>
+                            <option value="TEA">TEA</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label for="gracia" class="form-label">Periodos de gracia (meses)</label>
+                        <input type="number" class="form-control" id="gracia" placeholder="Ej. 0 o 6" value="0" min="0">
+                    </div>
+                    <div class="mb-2">
+                        <label for="tipoGracia" class="form-label">Tipo de gracia</label>
+                        <select class="form-control" id="tipoGracia">
+                            <option value="total">Total</option>
+                            <option value="parcial">Parcial</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label for="comision" class="form-label">Comisión administrativa (PEN)</label>
+                        <input type="number" class="form-control" id="comision" placeholder="Ej. 50" step="0.01" value="0" min="0">
+                    </div>
+                    <button type="button" class="btn btn-success mt-2 w-100" onclick="calcular()">Calcular</button>
+                </div>
+            </div>
+        </form>
+
+        <div id="resultados" class="mt-4" style="display:none;">
+            <h4 class="text-success border-bottom pb-2">Resultados</h4>
+            <div class="row text-center mb-3">
+                <div class="col-md-3"><strong>Cuota Mensual:</strong><br><span id="cuota" class="text-success fs-5"></span></div>
+                <div class="col-md-3"><strong>TCEA:</strong><br><span id="tcea" class="text-success fs-5"></span>%</div>
+                <div class="col-md-3"><strong>VAN:</strong><br><span id="van" class="text-success fs-5"></span></div>
+                <div class="col-md-3"><strong>TIR:</strong><br><span id="tir" class="text-success fs-5"></span>%</div>
+            </div>
+
+            <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                <table class="table table-striped table-sm" id="amortizacion">
+                    <thead style="position: sticky; top: 0; background-color: #fff; z-index: 1;">
+                    <tr>
+                        <th>Periodo</th>
+                        <th>Saldo Inicial</th>
+                        <th>Interés</th>
+                        <th>Amortización</th>
+                        <th>Saldo Final</th>
+                    </tr>
+                    </thead>
+                    <tbody id="amortizacionBody"></tbody>
+                </table>
+            </div>
+            <button class="btn btn-success mt-3" onclick="guardar()">Guardar Simulación</button>
+        </div>
+    </div>
+
+    <div id="historial" class="section">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="text-success">Historial de Simulaciones</h2>
+            <button class="btn btn-outline-success btn-sm" onclick="exportarHistorial()">Descargar Excel (CSV)</button>
+        </div>
+
+        <table class="table table-striped" id="historialTable">
+            <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Cuota</th>
+                <th>TCEA</th>
+                <th>Fecha</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody id="historialBody"></tbody>
+        </table>
+        <div id="noHistorial" class="alert alert-warning" style="display:none;">No hay simulaciones guardadas.</div>
+    </div>
+
+</main>
+
+<footer class="bg-success text-white text-center p-3 mt-4">
+    <p class="m-0">Información regulada por SBS. Programa MiVivienda. <a href="https://www.mivivienda.com.pe" class="text-white">Visita MiVivienda</a></p>
+</footer>
+
+<div id="id01" class="modal-login">
+  <form class="modal-login-content animate" id="loginForm">
+    <div class="imgcontainer">
+      <span onclick="document.getElementById('id01').style.display='none'" class="close-btn" title="Cerrar">&times;</span>
+      <svg class="avatar-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+    </div>
+
+    <div class="container-login">
+      <h3 class="text-center text-success">Bienvenido</h3>
+      
+      <label for="uname" class="form-label fw-bold m-0">Usuario</label>
+      <input type="text" class="form-control" placeholder="Ingresa tu nombre" id="loginUser" required>
+      <small class="validation-hint">Debe tener más de 5 caracteres.</small>
+
+      <label for="psw" class="form-label fw-bold m-0">Contraseña</label>
+      <input type="password" class="form-control" placeholder="Ingresa contraseña" id="loginPsw" required>
+      <small class="validation-hint">Min 9 caracteres, 1 Mayúscula, 1 Número y 1 Símbolo (@$!%*?&).</small>
+        
+      <div id="loginError" class="alert alert-danger p-2 text-center small" style="display:none;"></div>
+
+      <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-success">Ingresar</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+    // --- Lógica de Interfaz y Navegación (PROTEGIDA) ---
+    function showSection(sectionId) {
+        // --- NUEVA VALIDACIÓN DE SEGURIDAD ---
+        // Si intenta entrar a Simulador o Historial Y NO hay usuario:
+        if ((sectionId === 'simulador' || sectionId === 'historial') && !localStorage.getItem('propfin_user')) {
+            alert('¡Acceso restringido!\n\nPor favor, inicia sesión para acceder a las herramientas.');
+            document.getElementById('id01').style.display = 'block'; // Abre el login automáticamente
+            return; // Detiene la función aquí, no cambia de sección
+        }
+
+        // Si pasa la validación, muestra la sección
+        document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+        document.getElementById(sectionId).classList.add('active');
+        if (sectionId === 'historial') loadHistorial();
+    }
+
+    const modal = document.getElementById('id01');
+    window.onclick = function(event) { if (event.target == modal) modal.style.display = "none"; }
+
+    // LOGIN VALIDATION
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const user = document.getElementById('loginUser').value;
+        const pass = document.getElementById('loginPsw').value;
+        const errorMsg = document.getElementById('loginError');
+        
+        if (user.length <= 5) {
+            errorMsg.textContent = "El usuario debe tener más de 5 caracteres.";
+            errorMsg.style.display = "block";
+            return;
+        }
+
+        const passRegex = /^(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{9,}$/;
+        if (!passRegex.test(pass)) {
+            errorMsg.innerHTML = "Contraseña inválida.<br>Verifica los requisitos.";
+            errorMsg.style.display = "block";
+            return;
+        }
+
+        errorMsg.style.display = "none";
+        localStorage.setItem('propfin_user', user);
+        checkLoginStatus();
+        modal.style.display = "none";
+        document.getElementById('loginUser').value = ''; 
+        document.getElementById('loginPsw').value = '';
+        
+        // Opcional: Redirigir al simulador tras login exitoso
+        showSection('simulador');
+    });
+
+    function checkLoginStatus() {
+        const user = localStorage.getItem('propfin_user');
+        const userArea = document.getElementById('userArea');
+        if (user) {
+            userArea.innerHTML = `
+                <div class="dropdown">
+                  <button class="btn btn-outline-light dropdown-toggle text-truncate" style="max-width: 150px;" type="button" data-bs-toggle="dropdown">
+                    Hola, <b>${user}</b>
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end shadow">
+                    <li><a class="dropdown-item text-danger" href="#" onclick="logout()">Cerrar Sesión</a></li>
+                  </ul>
+                </div>`;
+            const campoNombre = document.getElementById('nombre');
+            if(campoNombre && !campoNombre.value) campoNombre.value = user;
+        } else {
+            userArea.innerHTML = `<button class="btn btn-light text-success fw-bold" onclick="document.getElementById('id01').style.display='block'">Iniciar Sesión</button>`;
+        }
+    }
+
+    function logout() { 
+        localStorage.removeItem('propfin_user'); 
+        checkLoginStatus(); 
+        showSection('inicio'); // Redirige al inicio por seguridad
+        alert('Sesión cerrada correctamente.');
+    }
+
+    // Utilidades
+    function formatCurrency(amount, currency = 'PEN') {
+        return new Intl.NumberFormat('es-PE', { style: 'currency', currency: currency }).format(amount);
+    }
+
+    function sanitizeNumberInput(id) {
+        const input = document.getElementById(id);
+        if (!input) return;
+        let value = input.value.trim();
+        if (value === '') return;
+
+        // Cambiar coma por punto
+        value = value.replace(',', '.');
+
+        let num = Number(value);
+        if (isNaN(num)) {
+            alert('Ingresa un número válido en el campo.');
+            input.value = '';
+            input.focus();
+            return;
+        }
+
+        if (num < 0) {
+            alert('No se permiten valores negativos.');
+            input.value = '';
+            input.focus();
+            return;
+        }
+
+        // Para plazo y gracia, aseguramos entero
+        if (id === 'plazo' || id === 'gracia') {
+            num = Math.floor(num);
+        }
+
+        input.value = num.toString(); // Quita ceros a la izquierda (090 -> 90)
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const numericIds = ['ingresos', 'gastos', 'monto', 'plazo', 'tasa', 'gracia', 'comision'];
+        numericIds.forEach(id => {
+            const input = document.getElementById(id);
+            if (input) {
+                input.addEventListener('blur', () => sanitizeNumberInput(id));
+            }
+        });
+        checkLoginStatus();
+    });
+
+    // --- LÓGICA DE CALCULO (COPIA EXACTA DE V1.0) ---
+    function calcular() {
+        try {
+            // Sanitizar antes de leer
+            ['ingresos', 'gastos', 'monto', 'plazo', 'tasa', 'gracia', 'comision'].forEach(id => sanitizeNumberInput(id));
+
+            // Validaciones básicas
+            const monto = parseFloat(document.getElementById('monto').value);
+            const plazo = parseInt(document.getElementById('plazo').value);
+            const tasa = parseFloat(document.getElementById('tasa').value) / 100;
+            const tipoTasa = document.getElementById('tipoTasa').value;
+            const gracia = parseInt(document.getElementById('gracia').value) || 0;
+            const tipoGracia = document.getElementById('tipoGracia').value;
+            const comision = parseFloat(document.getElementById('comision').value) || 0;
+            const moneda = document.getElementById('moneda').value; // Solo para formato visual
+
+            if (isNaN(monto) || isNaN(plazo) || isNaN(tasa) || monto <= 0 || plazo <= 0 || tasa <= 0) {
+                alert('Por favor, ingresa valores válidos para monto, plazo y tasa (mayores a 0).');
+                return;
+            }
+
+            if (gracia < 0 || gracia >= plazo) {
+                alert('La gracia debe ser mayor o igual a 0 y menor que el plazo total.');
+                return;
+            }
+
+            console.log('Datos válidos:', { monto, plazo, tasa, tipoTasa, gracia, tipoGracia, comision });
+
+            // Conversión TNA a TEA si necesario
+            let tea = tasa;
+            if (tipoTasa === 'TNA') {
+                tea = Math.pow(1 + tasa / 12, 12) - 1;
+            }
+            const ip = tea / 12; // Tasa efectiva mensual
+
+            // Ajuste por gracia
+            let saldo = monto;
+            if (tipoGracia === 'total' && gracia > 0) {
+                for (let i = 0; i < gracia; i++) {
+                    saldo += saldo * ip;
+                }
+            }
+
+            const nCuotas = plazo - gracia;
+            if (nCuotas <= 0) {
+                alert('El plazo debe ser mayor a los periodos de gracia.');
+                return;
+            }
+
+            // Cuota usando método francés
+            const cuota = (saldo * ip * Math.pow(1 + ip, nCuotas)) / (Math.pow(1 + ip, nCuotas) - 1);
+
+            if (isNaN(cuota) || !isFinite(cuota)) {
+                alert('Error en cálculo de cuota. Verifica los datos.');
+                return;
+            }
+
+            // Tabla de amortización
+            const body = document.getElementById('amortizacionBody');
+            body.innerHTML = '';
+            let saldoActual = saldo;
+
+            for (let i = 1; i <= plazo; i++) {
+                let interes, amortizacion, saldoFinal;
+
+                if (i <= gracia && tipoGracia === 'total') {
+                    // Periodos de gracia total: no se amortiza capital, solo se capitaliza interés
+                    interes = saldoActual * ip;
+                    amortizacion = 0;
+                    saldoFinal = saldoActual + interes;
+                } else {
+                    // Periodos con pago normal
+                    interes = saldoActual * ip;
+                    amortizacion = cuota - interes;
+
+                    // Última cuota: ajustar para que saldo final sea exactamente 0
+                    if (i === plazo) {
+                        amortizacion = saldoActual;
+                    }
+
+                    saldoFinal = saldoActual - amortizacion;
+                }
+
+                // Evitar saldos finales negativos por redondeo
+                if (saldoFinal < 0 && Math.abs(saldoFinal) < 0.01) {
+                    saldoFinal = 0;
+                }
+
+                // AQUI USAMOS FORMATCURRENCY PARA QUE SE VEA BONITO
+                body.innerHTML += `<tr>
+                    <td>${i}</td>
+                    <td>${formatCurrency(saldoActual, moneda)}</td>
+                    <td>${formatCurrency(interes, moneda)}</td>
+                    <td>${formatCurrency(amortizacion, moneda)}</td>
+                    <td>${formatCurrency(saldoFinal, moneda)}</td>
+                </tr>`;
+
+                saldoActual = saldoFinal;
+            }
+
+            // TCEA aproximada
+            const tcea = tea + (comision / monto) / plazo * 12;
+
+            // VAN usando Math.js
+            const flujos = [-monto];
+            for (let i = 0; i < plazo; i++) flujos.push(cuota);
+            const van = math.sum(flujos.map((f, idx) => idx === 0 ? f : f / Math.pow(1 + ip, idx)));
+
+            // TIR aproximada (método simple)
+            let tir = 0.1; // Estimación inicial
+            for (let iter = 0; iter < 1000; iter++) {
+                let npv = -monto;
+                for (let i = 1; i <= plazo; i++) {
+                    npv += cuota / Math.pow(1 + tir, i);
+                }
+                if (Math.abs(npv) < 0.01) break;
+                tir += npv > 0 ? 0.0005 : -0.0005;
+                if (tir < 0) tir = 0.0001;
+            }
+
+            // RESULTADOS CON FORMATO
+            document.getElementById('cuota').textContent = formatCurrency(cuota, moneda);
+            document.getElementById('tcea').textContent = (tcea * 100).toFixed(4);
+            document.getElementById('van').textContent = formatCurrency(van, moneda);
+            document.getElementById('tir').textContent = (tir * 100).toFixed(4);
+            document.getElementById('resultados').style.display = 'block';
+
+            console.log('Cálculos completados:', { cuota, tcea, van, tir });
+        } catch (error) {
+            console.error('Error en calcular():', error);
+            alert('Ocurrió un error. Revisa la consola (F12) para detalles.');
+        }
+    }
+
+    function guardar() {
+        const data = {
+            nombre: document.getElementById('nombre').value,
+            dni: document.getElementById('dni').value,
+            ingresos: document.getElementById('ingresos').value,
+            gastos: document.getElementById('gastos').value,
+            monto: document.getElementById('monto').value,
+            moneda: document.getElementById('moneda').value,
+            plazo: document.getElementById('plazo').value,
+            tasa: document.getElementById('tasa').value,
+            tipoTasa: document.getElementById('tipoTasa').value,
+            gracia: document.getElementById('gracia').value,
+            tipoGracia: document.getElementById('tipoGracia').value,
+            comision: document.getElementById('comision').value,
+            cuota: document.getElementById('cuota').textContent,
+            tcea: document.getElementById('tcea').textContent,
+            van: document.getElementById('van').textContent,
+            tir: document.getElementById('tir').textContent,
+            fecha: new Date().toLocaleString()
+        };
+
+        let historial = JSON.parse(localStorage.getItem('historial')) || [];
+        historial.unshift(data);
+        localStorage.setItem('historial', JSON.stringify(historial));
+        alert('Simulación guardada en historial.');
+    }
+
+    function loadHistorial() {
+        const historial = JSON.parse(localStorage.getItem('historial')) || [];
+        const body = document.getElementById('historialBody');
+        body.innerHTML = '';
+        if (historial.length === 0) {
+            document.getElementById('noHistorial').style.display = 'block';
+            document.getElementById('historialTable').style.display = 'none';
+            return;
+        }
+        document.getElementById('noHistorial').style.display = 'none';
+        document.getElementById('historialTable').style.display = 'table';
+        historial.forEach((sim, index) => {
+            body.innerHTML += `<tr>
+                <td>${sim.nombre}</td>
+                <td>${sim.cuota}</td>
+                <td>${sim.tcea}%</td>
+                <td>${sim.fecha}</td>
+                <td>
+                    <button class="btn btn-primary btn-sm me-1" onclick="cargarSimulacion(${index})">Cargar</button>
+                    <button class="btn btn-danger btn-sm" onclick="eliminarSimulacion(${index})">Eliminar</button>
+                </td>
+            </tr>`;
+        });
+    }
+
+    function eliminarSimulacion(index) {
+        let historial = JSON.parse(localStorage.getItem('historial')) || [];
+        historial.splice(index, 1);
+        localStorage.setItem('historial', JSON.stringify(historial));
+        loadHistorial();
+    }
+
+    function cargarSimulacion(index) {
+        const historial = JSON.parse(localStorage.getItem('historial')) || [];
+        const sim = historial[index];
+        if (!sim) return;
+
+        document.getElementById('nombre').value = sim.nombre || '';
+        document.getElementById('dni').value = sim.dni || '';
+        document.getElementById('ingresos').value = sim.ingresos || '';
+        document.getElementById('gastos').value = sim.gastos || '';
+        document.getElementById('monto').value = sim.monto || '';
+        document.getElementById('moneda').value = sim.moneda || 'PEN';
+        document.getElementById('plazo').value = sim.plazo || '';
+        document.getElementById('tasa').value = sim.tasa || '';
+        document.getElementById('tipoTasa').value = sim.tipoTasa || 'TNA';
+        document.getElementById('gracia').value = sim.gracia || '0';
+        document.getElementById('tipoGracia').value = sim.tipoGracia || 'total';
+        document.getElementById('comision').value = sim.comision || '0';
+
+        showSection('simulador');
+        calcular();
+    }
+
+    function exportarHistorial() {
+        const historial = JSON.parse(localStorage.getItem('historial')) || [];
+        if (historial.length === 0) {
+            alert('No hay simulaciones para exportar.');
+            return;
+        }
+
+        let csv = 'Nombre,DNI,Ingresos,Gastos,Monto,Moneda,Plazo,Tasa,TipoTasa,Gracia,TipoGracia,Comision,Cuota,TCEA,VAN,TIR,Fecha\n';
+        historial.forEach(sim => {
+            csv += [
+                sim.nombre || '', sim.dni || '', sim.ingresos || '', sim.gastos || '',
+                sim.monto || '', sim.moneda || '', sim.plazo || '', sim.tasa || '',
+                sim.tipoTasa || '', sim.gracia || '', sim.tipoGracia || '', sim.comision || '',
+                sim.cuota || '', sim.tcea || '', sim.van || '', sim.tir || '', sim.fecha || ''
+            ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',') + '\n';
+        });
+
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'historial_simulaciones.csv';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
